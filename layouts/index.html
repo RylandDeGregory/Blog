@@ -1,0 +1,33 @@
+{{- define "content" -}}
+    {{- $posts := where .Site.RegularPages "Type" "posts" -}}
+    {{- if .Site.Params.page.hiddenFromHomePage -}}
+        {{- $posts = where $posts "Params.hiddenfromhomepage" false -}}
+    {{- else -}}
+        {{- $posts = where $posts "Params.hiddenfromhomepage" "!=" true -}}
+    {{- end -}}
+    {{- $posts = $posts.ByPublishDate.Reverse -}}
+    {{- $paginator := .Paginate $posts (.Site.Params.home.posts.paginate | default 10) -}}
+    <div class="page magazine-home">
+        <div class="magazine-heading">
+            <div>
+                <div class="magazine-eyebrow">Cloud / DevOps / Automation</div>
+                <h1>Writing &amp; ideas.</h1>
+            </div>
+            <p>Practical notes and ideas from the cloud.</p>
+        </div>
+        {{- with .Content -}}
+            <div class="single"><div class="content" id="content">{{ . }}</div></div>
+        {{- end -}}
+        {{- if ne .Site.Params.home.posts.enable false -}}
+            <div class="magazine-section-heading">
+                <h2>Latest writing</h2>
+                {{- with .Site.GetPage "/posts" }}<a href="{{ .RelPermalink }}">All posts →</a>{{ end -}}
+            </div>
+            {{- range $index, $post := $paginator.Pages -}}
+                {{- $featured := and (eq $paginator.PageNumber 1) (eq $index 0) -}}
+                {{- partial "magazine/post-summary.html" (dict "page" $post "featured" $featured) -}}
+            {{- end -}}
+            {{- partial "paginator.html" . -}}
+        {{- end -}}
+    </div>
+{{- end -}}

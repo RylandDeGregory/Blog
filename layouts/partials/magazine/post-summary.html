@@ -1,0 +1,26 @@
+{{- $page := .page -}}
+<article class="magazine-post{{ if .featured }} magazine-featured{{ end }}">
+    {{- if .featured -}}
+        <div class="magazine-feature-art" aria-hidden="true">
+            <span class="magazine-art-line"></span>
+            <span class="magazine-art-rings"></span>
+            <span class="magazine-art-label magazine-art-label-top">notes / 01</span>
+            <span class="magazine-art-label magazine-art-label-bottom">{ cloud }</span>
+        </div>
+    {{- else -}}
+        <time class="magazine-post-date" datetime="{{ $page.PublishDate.Format "2006-01-02" }}">{{ $page.PublishDate.Format "Jan 2006" }}</time>
+    {{- end -}}
+    <div class="magazine-post-copy">
+        <div class="magazine-meta">
+            {{- range $index, $category := $page.GetTerms "categories" -}}
+                {{- if $index }} / {{ end -}}<a href="{{ $category.RelPermalink }}">{{ $category.LinkTitle }}</a>
+            {{- end -}}
+            {{- if .featured }} <span> / {{ $page.PublishDate.Format "Jan 2006" }}</span>{{ end -}}
+        </div>
+        <h3><a href="{{ $page.RelPermalink }}">{{ $page.Title | emojify }}</a></h3>
+        {{- with $page.Description | default ($page.Summary | plainify | htmlUnescape) -}}
+            <p>{{ . | truncate 180 }}</p>
+        {{- end -}}
+        <a class="magazine-read" href="{{ $page.RelPermalink }}" aria-label="Read {{ $page.Title }}">Read article →</a>
+    </div>
+</article>

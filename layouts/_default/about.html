@@ -1,0 +1,38 @@
+{{- define "title" }}{{ .Title }} - {{ .Site.Title }}{{ end -}}
+{{- define "content" -}}
+    {{- $params := .Scratch.Get "params" -}}
+    <article class="page single magazine-about">
+        <div class="magazine-heading">
+            <div><div class="magazine-eyebrow">A little introduction</div><h1>About me.</h1></div>
+            <p>The person behind the notes.</p>
+        </div>
+        <div class="magazine-about-intro">
+            <div>
+                <div class="magazine-eyebrow">Hello, I'm {{ .Site.Params.author.name }}</div>
+                <h2>Cloud, DevOps,<br>and automation.</h2>
+                <p>Cloud architect and platform engineer, writing about the tools and ideas I work with.</p>
+            </div>
+            {{- with .Site.Params.home.profile.avatarURL -}}
+                <img class="magazine-about-avatar" src="{{ . | relURL }}" alt="{{ $.Site.Params.author.name }}">
+            {{- end -}}
+        </div>
+        <div class="magazine-about-grid">
+            <div class="content" id="content">
+                {{- dict "Content" .Content "Ruby" $params.ruby "Fraction" $params.fraction "Fontawesome" $params.fontawesome | partial "function/content.html" | safeHTML -}}
+            </div>
+            <aside class="magazine-about-social">
+                <h2>Find me elsewhere</h2>
+                {{- $socialMap := resources.Get "data/social.yml" | transform.Unmarshal -}}
+                {{- range $key, $value := .Site.Params.social -}}
+                    {{- $social := index $socialMap (lower $key) | default dict -}}
+                    {{- with $social.Alias }}{{ $social = index $socialMap . | default dict }}{{ end -}}
+                    {{- if and $value (or $social.Template $social.Prefix) -}}
+                        {{- $social = dict "Id" $value "Content" (printf " %s ↗" $social.Title) | merge $social -}}
+                        {{- partial "plugin/social.html" $social -}}
+                    {{- end -}}
+                {{- end -}}
+            </aside>
+        </div>
+        {{- partial "comment.html" . -}}
+    </article>
+{{- end -}}
