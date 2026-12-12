@@ -54,8 +54,6 @@ enableEmoji = true
   description = "Ryland DeGregory's technology blog"
   keywords = ["Blog", "Hugo", "Technology", "Azure", "PowerShell"]
   [params.header]
-    # "auto" hides the mobile header on scroll and can fail to restore it on iOS Safari
-    mobileMode = "fixed"
     [params.header.title]
       name = "Ryland DeGregory"
   [params.footer]
