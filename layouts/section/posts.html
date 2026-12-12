@@ -1,0 +1,33 @@
+{{- define "title" -}}
+    {{- .Params.Title | default (T .Section) | default .Section | dict "Some" | T "allSome" }} - {{ .Site.Title -}}
+{{- end -}}
+
+{{- define "content" -}}
+    <div class="page magazine-archive">
+        <div class="magazine-heading">
+            <div><div class="magazine-eyebrow">The archive</div><h1>All writing.</h1></div>
+            <p>Notes from the cloud, newest first.</p>
+        </div>
+        <nav class="magazine-filters" aria-label="Browse categories">
+            <a class="active" href="{{ .RelPermalink }}" aria-current="page">All posts</a>
+            {{- range first 4 .Site.Taxonomies.categories.ByCount -}}
+                <a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }}</a>
+            {{- end -}}
+            {{- with .Site.GetPage "/categories" }}<a href="{{ .RelPermalink }}">All categories →</a>{{ end -}}
+        </nav>
+        <div class="magazine-section-heading"><h2>Recent posts</h2></div>
+        {{- $posts := .RegularPagesRecursive.ByPublishDate.Reverse -}}
+        {{- if $posts -}}
+            {{- $paginator := false -}}
+            {{- with .Site.Params.section.paginate | default .Site.Params.paginate -}}
+                {{- $paginator = $.Paginate $posts . -}}
+            {{- else -}}
+                {{- $paginator = .Paginate $posts -}}
+            {{- end -}}
+            {{- range $paginator.Pages -}}
+                {{- partial "magazine/post-summary.html" (dict "page" . "featured" false) -}}
+            {{- end -}}
+            {{- partial "paginator.html" . -}}
+        {{- end -}}
+    </div>
+{{- end -}}

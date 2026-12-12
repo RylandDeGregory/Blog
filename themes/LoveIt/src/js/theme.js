@@ -674,19 +674,24 @@ class Theme {
         }
         const $fixedButtons = document.getElementById('fixed-buttons');
         const ACCURACY = 20, MINIMUM = 100;
+        let headerScroll = 0;
         window.addEventListener('scroll', () => {
             this.newScrollTop = Util.getScrollTop();
             const scroll = this.newScrollTop - this.oldScrollTop;
+            const headerDelta = Math.max(0, this.newScrollTop) - Math.max(0, this.oldScrollTop);
+            if (headerDelta * headerScroll < 0) headerScroll = 0;
+            headerScroll += headerDelta;
             const isMobile = Util.isMobile();
             Util.forEach($headers, $header => {
-                if (scroll > ACCURACY) {
+                if (headerScroll > ACCURACY) {
                     $header.classList.remove('animate__fadeInDown');
                     Util.animateCSS($header, ['animate__fadeOutUp', 'animate__faster'], true);
-                } else if (scroll < - ACCURACY) {
+                } else if (headerScroll < - ACCURACY || (this.newScrollTop <= 0 && $header.classList.contains('animate__fadeOutUp'))) {
                     $header.classList.remove('animate__fadeOutUp');
                     Util.animateCSS($header, ['animate__fadeInDown', 'animate__faster'], true);
                 }
             });
+            if (Math.abs(headerScroll) > ACCURACY || this.newScrollTop <= 0) headerScroll = 0;
             if (this.newScrollTop > MINIMUM) {
                 if (isMobile && scroll > ACCURACY) {
                     $fixedButtons.classList.remove('animate__fadeIn');

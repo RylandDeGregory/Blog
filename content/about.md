@@ -1,5 +1,6 @@
 ---
 title: "About"
+layout: "about"
 date: 2020-03-19T18:06:58-04:00
 lastmod: 2024-08-24T16:42:16-04:00
 draft: false

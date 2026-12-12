@@ -795,19 +795,24 @@ var Theme = /*#__PURE__*/function () {
       var $fixedButtons = document.getElementById('fixed-buttons');
       var ACCURACY = 20,
         MINIMUM = 100;
+      var headerScroll = 0;
       window.addEventListener('scroll', function () {
         _this11.newScrollTop = Util.getScrollTop();
         var scroll = _this11.newScrollTop - _this11.oldScrollTop;
+        var headerDelta = Math.max(0, _this11.newScrollTop) - Math.max(0, _this11.oldScrollTop);
+        if (headerDelta * headerScroll < 0) headerScroll = 0;
+        headerScroll += headerDelta;
         var isMobile = Util.isMobile();
         Util.forEach($headers, function ($header) {
-          if (scroll > ACCURACY) {
+          if (headerScroll > ACCURACY) {
             $header.classList.remove('animate__fadeInDown');
             Util.animateCSS($header, ['animate__fadeOutUp', 'animate__faster'], true);
-          } else if (scroll < -ACCURACY) {
+          } else if (headerScroll < -ACCURACY || _this11.newScrollTop <= 0 && $header.classList.contains('animate__fadeOutUp')) {
             $header.classList.remove('animate__fadeOutUp');
             Util.animateCSS($header, ['animate__fadeInDown', 'animate__faster'], true);
           }
         });
+        if (Math.abs(headerScroll) > ACCURACY || _this11.newScrollTop <= 0) headerScroll = 0;
         if (_this11.newScrollTop > MINIMUM) {
           if (isMobile && scroll > ACCURACY) {
             $fixedButtons.classList.remove('animate__fadeIn');
