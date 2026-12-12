@@ -255,6 +255,7 @@ input:focus-visible {
 }
 
 .magazine-featured {
+  position: relative;
   grid-template-columns: 38% minmax(0, 1fr);
   gap: 0;
   padding: 0;
@@ -270,6 +271,19 @@ input:focus-visible {
   .magazine-post-copy {
     align-self: center;
     padding: 1.7rem;
+  }
+
+  h3 a::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: "";
+  }
+
+  .magazine-meta a,
+  .magazine-read {
+    position: relative;
+    z-index: 2;
   }
 }
 
