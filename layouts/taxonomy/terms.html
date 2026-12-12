@@ -1,0 +1,40 @@
+{{- define "title" -}}
+    {{- .Params.Title | default (T .Data.Plural) | default .Data.Plural | dict "Some" | T "allSome" }} - {{ .Site.Title -}}
+{{- end -}}
+{{- define "content" -}}
+    {{- if eq .Data.Plural "categories" -}}
+        <div class="page magazine-categories">
+            <div class="magazine-heading">
+                <div><div class="magazine-eyebrow">Explore the archive</div><h1>Browse by topic.</h1></div>
+                <p>Find writing by the tools and ideas behind it.</p>
+            </div>
+            <p class="magazine-categories-intro">Explore topics from the blog.</p>
+            {{- range .Data.Terms.ByCount -}}
+                {{- $category := .Page -}}
+                <section class="magazine-category">
+                    <div>
+                        <h2><a href="{{ $category.RelPermalink }}">{{ $category.LinkTitle }}</a></h2>
+                        <span>{{ .Count }} {{ if eq .Count 1 }}post{{ else }}posts{{ end }}</span>
+                    </div>
+                    <div>
+                        {{- range first 2 .Pages.ByPublishDate.Reverse -}}
+                            <h3><a href="{{ .RelPermalink }}">{{ .Title | emojify }}</a></h3>
+                        {{- end -}}
+                        <a class="magazine-read" href="{{ $category.RelPermalink }}">Explore {{ $category.LinkTitle }} →</a>
+                    </div>
+                </section>
+            {{- end -}}
+        </div>
+    {{- else -}}
+        <div class="page archive">
+            <h2 class="single-title">{{ .Params.Title | default (T .Data.Plural) | default .Data.Plural | dict "Some" | T "allSome" }}</h2>
+            {{- if eq .Data.Plural "tags" -}}
+                <div class="tag-cloud-tags">
+                    {{- range .Site.Taxonomies.tags.ByCount -}}
+                        <a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <sup>{{ .Count }}</sup></a>
+                    {{- end -}}
+                </div>
+            {{- end -}}
+        </div>
+    {{- end -}}
+{{- end -}}

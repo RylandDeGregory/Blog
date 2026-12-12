@@ -1,0 +1,52 @@
+{{- define "title" -}}
+    {{- .Title }} - {{ T .Data.Singular | default .Data.Singular }} - {{ .Site.Title -}}
+{{- end -}}
+{{- define "content" -}}
+    {{- if eq .Data.Singular "category" -}}
+        <div class="page magazine-archive">
+            <div class="magazine-heading">
+                <div><div class="magazine-eyebrow">Category</div><h1>{{ .Title }}</h1></div>
+                <p>Writing about {{ .Title }}.</p>
+            </div>
+            <div class="magazine-section-heading">
+                <h2>Latest writing</h2>
+                {{- with .Site.GetPage "/categories" }}<a href="{{ .RelPermalink }}">All categories →</a>{{ end -}}
+            </div>
+            {{- if .Pages -}}
+                {{- $paginator := .Paginate .Pages.ByPublishDate.Reverse (.Site.Params.list.paginate | default 20) -}}
+                {{- range $paginator.Pages -}}
+                    {{- partial "magazine/post-summary.html" (dict "page" . "featured" false) -}}
+                {{- end -}}
+                {{- partial "paginator.html" . -}}
+            {{- end -}}
+        </div>
+    {{- else -}}
+        <div class="page archive">
+            <h2 class="single-title animate__animated animate__pulse animate__faster">
+                {{- if eq .Data.Singular "tag" -}}
+                    <i class="fas fa-tag" aria-hidden="true"></i>&nbsp;{{ .Title }}
+                {{- else -}}
+                    {{- printf "%v - %v" (T .Data.Singular | default .Data.Singular) .Title -}}
+                {{- end -}}
+            </h2>
+            {{- if .Pages -}}
+                {{- $pages := .Pages.GroupByDate "2006" -}}
+                {{- with .Site.Params.list.paginate | default .Site.Params.paginate -}}
+                    {{- $pages = $.Paginate $pages . -}}
+                {{- else -}}
+                    {{- $pages = .Paginate $pages -}}
+                {{- end -}}
+                {{- range $pages.PageGroups -}}
+                    <h3 class="group-title">{{ .Key }}</h3>
+                    {{- range .Pages -}}
+                        <article class="archive-item">
+                            <a href="{{ .RelPermalink }}" class="archive-item-link">{{ .Title | emojify }}</a>
+                            <span class="archive-item-date">{{ $.Site.Params.list.dateFormat | default "01-02" | .Date.Format }}</span>
+                        </article>
+                    {{- end -}}
+                {{- end -}}
+                {{- partial "paginator.html" . -}}
+            {{- end -}}
+        </div>
+    {{- end -}}
+{{- end -}}
